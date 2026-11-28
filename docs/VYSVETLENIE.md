@@ -20,7 +20,7 @@ Tento dokument vysvetľuje projekt krok za krokom a jednoduchými slovami: čo s
 
 ```
  VCDB (10 047 incidentov, JSON)
-        │  vcdb_data.py: stiahne a overí kontrolný súčet
+        │  hrontech/vcdb_data.py: stiahne a overí kontrolný súčet
         ▼
  priprava_dat.ipynb
    čistenie → tabuľka 9 961 × 50 → vzor útoku, trieda dopadu → analýza, 2 grafy
@@ -35,6 +35,9 @@ Tento dokument vysvetľuje projekt krok za krokom a jednoduchými slovami: čo s
         │  vcdb_register_rizik.csv, grafy 7 až 9
         ▼
  Odporúčanie: ktoré opatrenie, pri ktorej hrozbe a v akom poradí
+        │
+        ▼
+ Aplikácia HronTech: incident na firemnom aktíve → predikcia → opatrenie → databáza
 ```
 
 Jednou vetou: **zistíme, aké incidenty sa stávajú, naučíme model odhadnúť, aký veľký bude ich dopad, a potom pre každú hrozbu vyberieme opatrenie, ktoré organizáciu bude stáť celkovo najmenej.**
@@ -52,7 +55,7 @@ Jednou vetou: **zistíme, aké incidenty sa stávajú, naučíme model odhadnú�
 
 Navyše vieme, v akom odvetví a akej veľkej firme sa to stalo a pri úniku dát aj **koľko záznamov uniklo**. To je kľúčové, lebo z toho vieme určiť dopad.
 
-[vcdb_data.py](vcdb_data.py) stiahne presne jednu verziu (pripnutý commit) a overí jej SHA-256. Vďaka tomu dostane každý, kto projekt spustí, rovnaké dáta a rovnaké výsledky.
+[hrontech/vcdb_data.py](../hrontech/vcdb_data.py) stiahne presne jednu verziu (pripnutý commit) a overí jej SHA-256. Vďaka tomu dostane každý, kto projekt spustí, rovnaké dáta a rovnaké výsledky.
 
 ## 3. Krok 2: čistenie a úprava dát
 
@@ -203,15 +206,18 @@ Pre porovnanie, pri zdravotníctve a krádeži zariadení je riziko 112 tis. €
 
 | Súbor | Úloha | Číta | Zapisuje |
 | --- | --- | --- | --- |
-| [vcdb_data.py](vcdb_data.py) | stiahne a overí VCDB | internet | `data/raw/vcdb/vcdb.json.zip` |
+| [hrontech/vcdb_data.py](../hrontech/vcdb_data.py) | stiahne a overí VCDB | internet | `data/raw/vcdb/vcdb.json.zip` |
 | [priprava_dat.ipynb](../analysis/priprava_dat.ipynb) | čistenie, analýza, grafy 1 a 2 | VCDB | `vcdb_clean.csv`, `vcdb_opatrenia_cis.csv` |
-| [vcdb_model.py](vcdb_model.py) | príprava znakov pre model | – | – |
+| [hrontech/vcdb_model.py](../hrontech/vcdb_model.py) | príprava znakov pre model | – | – |
 | [predikcia.ipynb](../analysis/predikcia.ipynb) | 2 modely, metriky, grafy 3 a 4 | `vcdb_clean.csv` | `vcdb_predikcie.csv`, `model_dopad_vcdb.joblib` |
 | [predikcia_70_30.ipynb](../analysis/predikcia_70_30.ipynb) | jednoduchšia úloha, grafy 5 a 6 | `vcdb_clean.csv` | – |
 | [preskriptivna_udrzba.ipynb](../analysis/preskriptivna_udrzba.ipynb) | odporúčania, grafy 7 až 9 | všetky 3 CSV vyššie | `vcdb_register_rizik.csv` |
-| [app.py](app.py), [api.py](api.py), [opatrenia.py](opatrenia.py) | webová aplikácia a REST API | `model_dopad_vcdb.joblib`, všetky 3 CSV vyššie | SQLite databáza `hodnotenia` |
+| [hrontech/opatrenia.py](../hrontech/opatrenia.py) | predikcia a výber opatrenia pre jeden incident | `model_dopad_vcdb.joblib`, všetky 3 CSV vyššie | tabuľka `hodnotenia` |
+| [hrontech/firma.py](../hrontech/firma.py) | firma HronTech, väzby a simulácia | výstupy `opatrenia.py` | firemné tabuľky `company_*` |
+| [hrontech/ui/app.py](../hrontech/ui/app.py), [hrontech/api.py](../hrontech/api.py) | webová aplikácia a REST API | `firma.py` | – |
+| [scripts/simulacia.py](../scripts/simulacia.py) | generátor incidentov cez API | REST API | cez API |
 
-Funkcie na prípravu znakov sú v samostatnom súbore [vcdb_model.py](vcdb_model.py), aby sa uložený model dal načítať aj mimo notebooku, napríklad v aplikácii.
+Funkcie na prípravu znakov sú v samostatnom súbore [hrontech/vcdb_model.py](../hrontech/vcdb_model.py), aby sa uložený model dal načítať aj mimo notebooku, napríklad v aplikácii.
 
 ## 8. Slovník pojmov
 
@@ -257,4 +263,7 @@ Na úrovni celých scenárov malý (menej ako 1 %), lebo priemer predikcií sa b
 CVE opisuje chyby v softvéri, nie útoky. Nevieme z neho, kto útočil ani aký bol dopad. Na hodnotenie rizika potrebujeme pravdepodobnosť aj dopad a tie má iba databáza incidentov.
 
 **Ako je riešenie integrované do informačného systému?**
-Webová aplikácia (Streamlit) aj REST API (FastAPI) používajú uložený model VCDB a rovnaký výpočet opatrení ako notebook. Hodnotenia ukladajú do spoločnej databázy SQLite a obe bežia v Dockeri. BPMN diagram procesu bol súčasťou zadania č. 1.
+Webová aplikácia (Streamlit) aj REST API (FastAPI) používajú uložený model VCDB a rovnaký výpočet opatrení ako notebook. Hodnotenia ukladajú do spoločnej databázy: lokálne SQLite, na Azure databázu Azure SQL. Aplikácia je nasadená na Azure a dá sa spustiť aj v Dockeri. BPMN diagram procesu bol súčasťou zadania č. 1.
+
+**Ako ukážete, že riešenie funguje?**
+V aplikácii na stránke Incidenty → Živé sledovanie tlačidlo *Spustiť simuláciu* vytvára modelové incidenty firmy HronTech. Každý sa vyhodnotí modelom, dostane odporúčané opatrenie, uloží sa do databázy a hneď sa zobrazí v tabuľke a grafe. To isté sa dá urobiť cez REST API generátorom `python -m scripts.simulacia`.

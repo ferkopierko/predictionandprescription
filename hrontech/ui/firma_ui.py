@@ -1,6 +1,8 @@
 """Company inventory, findings, simulation, and planning screens."""
 
 import html
+import random
+import time
 from datetime import datetime
 
 import altair as alt
@@ -166,10 +168,96 @@ def simulation_page(start_scenario):
                      column_config={"created_at": "Čas", "kind": "Typ", "detail": "Záznam"})
 
 
+SIMULATION_INTERVALS = [2, 4, 6, 10, 30]
+
+
+def start_live_simulation():
+    # Kópie hodnôt z widgetov: Streamlit ich zahodí, keď používateľ odíde na inú stránku.
+    st.session_state.update(sim_running=True, sim_done=0, sim_next_at=0.0, sim_message=None, sim_last=None,
+                            sim_target=int(st.session_state.get("sim_count", 10)),
+                            sim_period=float(st.session_state.get("sim_interval", 6)), sim_rng=random.Random())
+
+
+def stop_live_simulation(message=None):
+    st.session_state.update(sim_running=False, sim_message=message or ("info", "Simulácia bola zastavená."))
+
+
+def simulation_tick():
+    """Vytvorí a vyhodnotí jeden incident, ak beží simulácia a uplynul nastavený interval."""
+    state = st.session_state
+    if not state.get("sim_running") or time.monotonic() + .3 < state["sim_next_at"]:
+        return
+    try:
+        result = co.simulate_incident(state["sim_rng"])
+    except Exception as error:
+        stop_live_simulation(("error", f"Simulácia sa zastavila pre chybu: {error}"))
+        return
+    if result is None:
+        stop_live_simulation(("warning", "Žiadne otvorené zistenia pre simuláciu. Simulácia sa zastavila."))
+        return
+    state["sim_done"] += 1
+    state["sim_last"] = result
+    if state["sim_done"] >= state["sim_target"]:
+        stop_live_simulation(("success", f"Simulácia skončila. Vytvorené a uložené incidenty: {state['sim_done']}."))
+    else:
+        state["sim_next_at"] = max(state["sim_next_at"], time.monotonic() - 1) + state["sim_period"]
+
+
+def clear_simulation_results():
+    count = co.clear_simulation()
+    st.session_state.update(sim_confirm_clear=False, sim_last=None,
+                            sim_message=("success", f"Vymazané výsledky simulácie: {count} hodnotení a ich incidenty."))
+
+
+def simulation_controls():
+    state = st.session_state
+    running = state.get("sim_running", False)
+    with st.container(border=True):
+        st.markdown("**Simulácia incidentov**")
+        columns = st.columns([1, 1, 1, 1], vertical_alignment="bottom")
+        columns[3].button("Vymazať výsledky simulácie", width="stretch", disabled=running, key="action_sim_clear",
+                          on_click=lambda: state.update(sim_confirm_clear=True))
+        if state.get("sim_confirm_clear") and not running:
+            simulated = co.assessments()
+            count = int((simulated.zdroj == "simulácia").sum()) if not simulated.empty else 0
+            if count:
+                st.warning(f"Vymazať {count} hodnotení zo simulácie a ich incidenty? Ručne vytvorené hodnotenia zostanú. "
+                           "Na webe sa zmena prejaví všetkým používateľom.")
+                confirm, cancel = st.columns([1, 1])
+                confirm.button("Áno, vymazať", type="primary", on_click=clear_simulation_results, key="action_sim_clear_yes")
+                cancel.button("Zrušiť", on_click=lambda: state.update(sim_confirm_clear=False), key="action_sim_clear_no")
+            else:
+                state["sim_confirm_clear"] = False
+                st.info("Nie sú uložené žiadne výsledky simulácie.")
+        columns[0].number_input("Počet incidentov", min_value=1, max_value=100, value=10, step=1,
+                                key="sim_count", disabled=running)
+        columns[1].selectbox("Interval", SIMULATION_INTERVALS, index=2, format_func=lambda value: f"{value} s",
+                             key="sim_interval", disabled=running)
+        if running:
+            columns[2].button("Zastaviť simuláciu", on_click=stop_live_simulation, width="stretch", key="action_sim_stop")
+        else:
+            columns[2].button("Spustiť simuláciu", type="primary", on_click=start_live_simulation, width="stretch",
+                              key="action_sim_start")
+        if running:
+            last = state.get("sim_last")
+            detail = f" Posledný: {last['asset_name']}, {last['predikovany_dopad']} dopad, {last['opatrenie']}." if last and state["sim_done"] else ""
+            st.caption(f"Simulácia beží: {state['sim_done']} z {state['sim_target']} incidentov.{detail} "
+                       "Beží iba vtedy, keď je táto stránka otvorená.")
+        elif state.get("sim_message"):
+            kind, text = state["sim_message"]
+            getattr(st, kind)(text)
+        else:
+            st.caption("Vytvára modelové incidenty HronTech z otvorených zistení, vyhodnotí ich a uloží so zdrojom „simulácia“. "
+                       "Na skutočnú sieť neútočí.")
+
+
 @st.fragment(run_every=2)
 def live_page():
-    """Upstream live-monitoring feature, scoped to company-linked assessments."""
-    source = st.segmented_control("Zdroje hodnotení", ["Všetky hodnotenia", "Zo simulácie"], default="Všetky hodnotenia",
+    """Živé sledovanie firemných hodnotení so spúšťaním simulácie priamo z rozhrania."""
+    simulation_tick()
+    simulation_controls()
+    st.session_state.setdefault("company_live_scope", "Všetky hodnotenia")
+    source = st.segmented_control("Zdroje hodnotení", ["Všetky hodnotenia", "Zo simulácie"],
                                   key="company_live_scope", width="stretch")
     records = co.assessments()
     shown = records if source == "Všetky hodnotenia" else records[records.zdroj == "simulácia"]

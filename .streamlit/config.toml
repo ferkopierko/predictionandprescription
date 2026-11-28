@@ -8,7 +8,7 @@ showErrorDetails = "none"
 gatherUsageStats = false
 
 [server]
-# Písma sú v priečinku static/fonts, aby aplikácia vyzerala rovnako aj bez internetu
+# Písma sú v priečinku hrontech/ui/static/fonts, aby aplikácia vyzerala rovnako aj bez internetu
 enableStaticServing = true
 
 [theme]
@@ -29,7 +29,7 @@ headingFontWeights = [700, 650, 600, 600, 600, 600]
 showWidgetBorder = true
 chartCategoricalColors = ["#35586F", "#6A6C98", "#29546D", "#8A9EAA", "#287A62", "#B87926", "#BE514A"]
 
-# Lokálne písma IBM Plex (licencia SIL OFL, static/fonts/OFL.txt)
+# Lokálne písma IBM Plex (licencia SIL OFL, hrontech/ui/static/fonts/OFL.txt)
 
 [[theme.fontFaces]]
 family = "IBM Plex Sans"

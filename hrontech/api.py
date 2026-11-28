@@ -1,6 +1,6 @@
-"""REST API nad rovnakým modelom a databázou ako aplikácia app.py.
+"""REST API nad rovnakým modelom a databázou ako aplikácia hrontech/ui/app.py.
 
-Spustenie: uvicorn api:app --port 8000
+Spustenie: uvicorn hrontech.api:app --port 8000
 Dokumentácia API: http://localhost:8000/docs
 """
 

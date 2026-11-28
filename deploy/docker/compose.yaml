@@ -33,7 +33,7 @@ services:
       retries: 3
 
   # Generátor simulácie sledovania siete, spúšťa sa iba na požiadanie:
-  # docker compose --profile simulacia up -d --build
+  # docker compose -f deploy/docker/compose.yaml --profile simulacia up -d --build
   simulacia:
     <<: *common
     container_name: hodnotenie-rizika-simulacia

@@ -120,6 +120,37 @@ class CompanyTests(unittest.TestCase):
         self.assertEqual(result["asset_id"], "WEB-02")
         self.assertEqual(saved.case_id, case["id"])
 
+    def test_in_app_simulation_saves_linked_assessment(self):
+        import random
+
+        result = co.simulate_incident(random.Random(67))
+        saved = co.assessments().iloc[0]
+        self.assertEqual(saved.id, result["id"])
+        self.assertEqual(saved.zdroj, "simulácia")
+        self.assertEqual(co.finding(saved.finding_id)["asset_id"], saved.asset_id)
+        self.assertEqual(co.cases().iloc[0].status, "Vyhodnotený")
+
+    def test_clear_simulation_keeps_manual_assessments(self):
+        import random
+
+        manual = co.start_simulation("portal")
+        manual_id, _ = co.assess_and_save(manual["input"], manual["asset_id"], manual["frequency"], manual["title"],
+                                          manual["finding_id"], manual["id"])
+        rng = random.Random(67)
+        simulated = [co.simulate_incident(rng) for _ in range(3)]
+        self.assertEqual(co.clear_simulation(), 3)
+        remaining = co.assessments()
+        self.assertEqual(remaining.id.tolist(), [manual_id])
+        self.assertEqual(co.cases().id.tolist(), [manual["id"]])
+        self.assertFalse({row["case_id"] for row in simulated} & set(co.cases().id))
+        self.assertEqual(co.clear_simulation(), 0)
+
+    def test_in_app_simulation_stops_without_open_findings(self):
+        for finding_id in co.findings().id:
+            co.set_finding_status(finding_id, "Odstránená")
+        self.assertIsNone(co.simulate_incident())
+        self.assertTrue(co.assessments().empty)
+
     def test_known_impact_metadata_does_not_change_prediction(self):
         from hrontech import api
         from scripts import simulacia

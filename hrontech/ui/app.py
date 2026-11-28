@@ -1,6 +1,6 @@
 """Aplikácia: hodnotenie rizika bezpečnostného incidentu a odporúčané opatrenie.
 
-Spustenie: streamlit run app.py
+Spustenie: python -m streamlit run hrontech/ui/app.py
 """
 
 import html

@@ -41,7 +41,7 @@ Každý incident opisuje model hrozby **4A**: kto útočil (*Actor*), ako (*Acti
 
 **Prečo VCDB, a nie CVE.** Predchádzajúca verzia projektu používala dataset zraniteľností CVE. Ten opisuje slabiny v softvéri, nie útoky, takže z neho nie je známe, kto útočí, čo sa stalo ani aký bol dopad. Hodnotenie rizika potrebuje pravdepodobnosť aj dopad, a tie VCDB poskytuje.
 
-Dáta sa do repozitára neukladajú. Modul [vcdb_data.py](vcdb_data.py) ich stiahne do `data/raw/vcdb/` a overí kontrolný súčet.
+Dáta sa do repozitára neukladajú. Modul [hrontech/vcdb_data.py](../hrontech/vcdb_data.py) ich stiahne do `data/raw/vcdb/` a overí kontrolný súčet.
 
 ## 3. Príprava dát
 
@@ -129,12 +129,12 @@ Zistenia:
 
 | Súbor | Čo ukazuje |
 | --- | --- |
-| [figures/1_matica_rizika.png](figures/1_matica_rizika.png) | Matica rizika: pravdepodobnosť vzoru útoku (os x) proti podielu incidentov s vysokým dopadom (os y) |
-| [figures/2_vzory_podla_odvetvia.png](figures/2_vzory_podla_odvetvia.png) | Teplotná mapa podielu vzorov útokov v 6 najčastejších odvetviach |
+| [analysis/figures/1_matica_rizika.png](../analysis/figures/1_matica_rizika.png) | Matica rizika: pravdepodobnosť vzoru útoku (os x) proti podielu incidentov s vysokým dopadom (os y) |
+| [analysis/figures/2_vzory_podla_odvetvia.png](../analysis/figures/2_vzory_podla_odvetvia.png) | Teplotná mapa podielu vzorov útokov v 6 najčastejších odvetviach |
 
-![Matica rizika](figures/1_matica_rizika.png)
+![Matica rizika](../analysis/figures/1_matica_rizika.png)
 
-![Vzory podľa odvetvia](figures/2_vzory_podla_odvetvia.png)
+![Vzory podľa odvetvia](../analysis/figures/2_vzory_podla_odvetvia.png)
 
 ### 3.6 Podklady pre preskripciu
 
@@ -210,9 +210,9 @@ Oba modely používajú `class_weight="balanced"`, aby nebola prehliadnutá mál
 
 Vysoký dopad predikujú najmä stratené zálohovacie pásky a disky, odvetvie informácií, prístup k nechráneným adresám webu (*Forced browsing*), chybná konfigurácia a správcovia systémov. Nízky dopad predikujú omylom doručené zásielky, papierové dokumenty a zneužitie prístupu bežnými zamestnancami.
 
-![F1 podľa triedy](figures/3_f1_dopad.png)
+![F1 podľa triedy](../analysis/figures/3_f1_dopad.png)
 
-![Matice zámen](figures/4_matice_zamen_dopad.png)
+![Matice zámen](../analysis/figures/4_matice_zamen_dopad.png)
 
 ### 4.6 Doplnková úloha: 2 triedy a rozdelenie 70:30
 
@@ -226,7 +226,7 @@ Vysoký dopad predikujú najmä stratené zálohovacie pásky a disky, odvetvie 
 | Precision `vysoký` | 0,000 | 0,501 | **0,584** |
 | ROC AUC | 0,500 | 0,905 | **0,912** |
 
-Tu má LightGBM spoľahlivo vyššie macro F1 (rozdiel 0,033, interval [0,011; 0,053]) a logistická regresia vyšší recall. Výsledky nie sú priamo porovnateľné s hlavnou úlohou, lebo úloha je ľahšia a náhodné rozdelenie nerešpektuje zdroj incidentu. Grafy: [figures/5_f1_2_triedy.png](figures/5_f1_2_triedy.png), [figures/6_matice_zamen_2_triedy.png](figures/6_matice_zamen_2_triedy.png).
+Tu má LightGBM spoľahlivo vyššie macro F1 (rozdiel 0,033, interval [0,011; 0,053]) a logistická regresia vyšší recall. Výsledky nie sú priamo porovnateľné s hlavnou úlohou, lebo úloha je ľahšia a náhodné rozdelenie nerešpektuje zdroj incidentu. Grafy: [analysis/figures/5_f1_2_triedy.png](../analysis/figures/5_f1_2_triedy.png), [analysis/figures/6_matice_zamen_2_triedy.png](../analysis/figures/6_matice_zamen_2_triedy.png).
 
 ## 5. Preskriptívna časť
 
@@ -333,72 +333,161 @@ Každá stratégia rozhodne z odhadu a potom sa spočítajú jej náklady pri **
 
 **Citlivosť:** pri zmene strát, cien, počtu incidentov, účinnosti a horizontu riešenie vždy prekonalo najlepšiu pevnú stratégiu, s úsporou od 6,7 % do 17,7 %.
 
-![Register rizík](figures/7_register_rizik.png)
+![Register rizík](../analysis/figures/7_register_rizik.png)
 
-![Rozpočet](figures/8_rozpocet.png)
+![Rozpočet](../analysis/figures/8_rozpocet.png)
 
-![Porovnanie stratégií](figures/9_porovnanie_strategii_rizik.png)
+![Porovnanie stratégií](../analysis/figures/9_porovnanie_strategii_rizik.png)
 
 ## 6. Aplikácia a integrácia do IS
 
-Aktuálny IS safetyfirst je prispôsobený jednej simulovanej výrobnej firme **HronTech Strojárne, s. r. o.**, 82 zamestnancov, Banská Bystrica. Firma má 15 skupín aktív a 14 počiatočných modelových zraniteľností. Podrobný návod a API príklady sú v [README.md](README.md).
+Modul je súčasťou informačného systému pre simulovanú výrobnú firmu **HronTech Strojárne, s. r. o.** (82 zamestnancov, Banská Bystrica). Firma má 15 skupín aktív a 14 počiatočných modelových zraniteľností. Údaje firmy sú fiktívne, tréningový dataset VCDB je reálny.
 
-| Vrstva | Implementácia | Úloha |
+Verejná verzia beží na Azure: [webová aplikácia](https://safetyfirst-hrontech-54c15147.azurewebsites.net/), [dokumentácia API](https://safetyfirst-hrontech-54c15147.azurewebsites.net/docs).
+
+### 6.1 Architektúra
+
+| Vrstva | Súbory | Úloha |
 | --- | --- | --- |
-| Frontend | `app.py`, `frontend.py`, `firma_ui.py`, `static/interface.css` | firma, inventár, zraniteľnosti, simulácia, hodnotenie, história a plánovanie |
-| Firemná logika | `firma.py` | SQLite evidencia a väzby medzi aktívom, zistením, incidentom a hodnotením |
-| Model a preskripcia | `opatrenia.py`, `vcdb_model.py` | pôvodný model VCDB a výpočet ochrany s firemnými predpokladmi |
-| REST API | `api.py` | firemný profil, inventár, simulácia, vyhodnotenie a evidencia stavu zistení |
-| Databáza | SQLite | pôvodné `hodnotenia` a nové firemné tabuľky; zápis hodnotenia a jeho väzieb v jednej transakcii |
-| Nasadenie | Dockerfile a compose.yaml | web na porte 8501, API na porte 8000; funguje aj lokálne bez Dockera |
+| Frontend | `hrontech/ui/app.py`, `frontend.py`, `firma_ui.py`, `static/interface.css` | Streamlit: firma, simulácia, živé sledovanie, hodnotenie, história, prehľad, plán ochrany, nastavenia |
+| REST API | `hrontech/api.py` | FastAPI: profil firmy, inventár, zistenia, simulácia, vyhodnotenie a stav zistení |
+| Firemná logika | `hrontech/firma.py` | väzby medzi aktívom, zistením, incidentom a hodnotením, firemné predpoklady, simulácia |
+| Model a preskripcia | `hrontech/opatrenia.py`, `hrontech/vcdb_model.py` | predikcia dopadu uloženým modelom LightGBM a výber opatrenia |
+| Databáza | SQLite lokálne, Azure SQL na webe | tabuľka `hodnotenia` a firemné tabuľky `company_profile`, `company_assets`, `company_findings`, `company_cases`, `company_assessments`, `company_events` |
+| Spoločný server | `hrontech/server.py` | na Azure spája API a Streamlit do jedného procesu na jednej adrese |
 
-### Priebeh
+Frontend aj API volajú rovnakú firemnú vrstvu, preto sa hodnotenie vytvorené cez API hneď zobrazí v aplikácii a naopak. Databáza sa vyberá automaticky: ak je nastavená premenná `AZURE_SQL_CONNECTION_STRING`, použije sa Azure SQL, inak súbor SQLite `data/processed/hodnotenia.db` (cestu mení premenná `HODNOTENIA_DB`). Hodnotenie a jeho väzby na firmu sa zapisujú v jednej transakcii.
 
-Analytik vyberie aktívum a otvorenú zraniteľnosť, prípadne spustí pripravený scenár simulácie. Vznikne evidovaný incident. Profil výroby a malej organizácie sa doplní automaticky, Slovensko sa mapuje na kategóriu ostatných krajín. Model predikuje rozsah úniku dát; preskriptívna logika porovná štyri opatrenia pri firemných cenách, stratách, frekvencii a horizonte. Výsledok sa uloží s väzbami a s kópiou ekonomických predpokladov. Zo zobrazeného výsledku možno otvoriť zistenie a zapísať stav jeho riešenia.
+### 6.2 Obrazovky
 
-Ročný rozpočet je predvolene 45 000 €, straty podľa tried sú 5 000 / 50 000 / 500 000 €, ceny predstavujú 35 % cien základného modelu a horizont je tri roky. Firma ich môže v nastavení zmeniť. Výsledky notebookov vyššie používajú pôvodné predpoklady, preto sa ich sumy líšia od firemnej simulácie.
+Navigácia v bočnom paneli má šesť sekcií:
 
-Sedem plánovacích scenárov je zostavených ručne z firemných aktív. Frekvencie, zraniteľnosti, finančné hodnoty a účinnosť opatrení sú predpoklady, nie výsledok skenovania. Systém neodhaduje pravdepodobnosť zneužitia zraniteľnosti, fyzické poruchy výroby ani dobu odstávky. Počet kusov zariadení je evidencia a nevstupuje priamo do ML modelu. Jednorazová oprava zraniteľnosti je oddelená od ročného balíka CIS. Stav „Odstránená“ je zápis analytika, nie automatické overenie opravy.
+| Sekcia | Obsah |
+| --- | --- |
+| **Firma** | inventár aktív a webov, zraniteľnosti a ich stav riešenia, pridanie aktíva alebo zistenia |
+| **Incidenty** | *Scenáre*: vytvorenie jedného incidentu zo siedmich scenárov a jeho ručné vyhodnotenie; *Živé sledovanie*: automatická simulácia a priebežne obnovované výsledky |
+| **Hodnotenia** | *História* uložených hodnotení; *Nové hodnotenie*: aktívum → okolnosti incidentu → predikcia a odporúčané opatrenie |
+| **Prehľad** | súhrnné grafy hodnotení firmy |
+| **Ochrana** | register rizík firmy a výber opatrení v rámci ročného rozpočtu |
+| **Nastavenia** | rozpočet, straty podľa tried dopadu, ceny opatrení, horizont a vysvetlenie predpokladov |
 
-História zobrazuje len firemné hodnotenia. Staršie všeobecné hodnotenia sa zachovajú v databáze. API aj frontend používajú rovnakú firemnú vrstvu a výsledky z API sú viditeľné v aplikácii. Testy v `tests/test_firma.py` pokrývajú integritu väzieb, ekonomické predpoklady, transakcie, históriu a stav riešenia.
+### 6.3 Priebeh hodnotenia
+
+Analytik vyberie aktívum a otvorenú zraniteľnosť alebo spustí pripravený scenár. Vznikne evidovaný incident. Profil výroby a malej organizácie sa doplní automaticky, Slovensko sa mapuje na kategóriu ostatných krajín. Model predikuje rozsah úniku dát a preskriptívna logika porovná štyri typy opatrení pri firemných cenách, stratách, frekvencii a horizonte. Výsledok sa uloží s väzbami a s kópiou ekonomických predpokladov. Z výsledku sa dá otvoriť súvisiaca zraniteľnosť a zapísať stav jej riešenia.
+
+Predvolené firemné predpoklady: ročný rozpočet 45 000 €, straty 5 000 / 50 000 / 500 000 € podľa triedy dopadu, ceny opatrení 35 % cien základného modelu, horizont 3 roky. Dajú sa zmeniť v Nastaveniach. Výsledky notebookov v kapitolách 4 a 5 používajú pôvodné predpoklady, preto sa ich sumy líšia od firemných.
+
+### 6.4 Simulácia a živé sledovanie
+
+Simulácia napodobňuje prúd nových incidentov. Jeden krok simulácie:
+
+1. náhodne vyberie otvorenú zraniteľnosť firmy (stav iný ako „Odstránená“),
+2. vytvorí k nej incident podľa jej scenára,
+3. incident vyhodnotí modelom a preskriptívnou logikou,
+4. uloží hodnotenie so zdrojom `simulácia` a väzbami na aktívum, zistenie a incident.
+
+```text
+simulácia → incident → model + firemné predpoklady → databáza → živé sledovanie
+```
+
+Simulácia sa dá spustiť dvoma spôsobmi:
+
+- **Tlačidlom v aplikácii** (Incidenty → Živé sledovanie): zvolí sa počet incidentov (1 až 100) a interval (2 až 30 s), potom *Spustiť simuláciu*. Prvý incident vznikne hneď, ďalšie v zvolenom intervale. *Zastaviť simuláciu* ju kedykoľvek ukončí. Funguje lokálne aj na Azure a beží iba vtedy, keď je stránka Živé sledovanie otvorená. Tlačidlo *Vymazať výsledky simulácie* (po potvrdení) zmaže všetky hodnotenia so zdrojom `simulácia` a ich incidenty; ručne vytvorené hodnotenia a denník zmien zostanú.
+- **Generátorom z príkazového riadku** [scripts/simulacia.py](../scripts/simulacia.py), ktorý robí to isté cez REST API (`POST /api/firma/simulacia` a `POST /api/hodnotenie`). Hodí sa na ukážku integrácie cez API, aj proti webu na Azure (príkazy v kapitole 7).
+
+Stránka Živé sledovanie sa obnovuje každé 2 sekundy. Ukazuje počet hodnotení, počet predikovaných vysokých dopadov, čas od posledného hodnotenia, tabuľku posledných 12 incidentov a graf odhadovanej straty v čase. Prepínač ukáže všetky hodnotenia alebo iba tie zo simulácie.
+
+Simulácia neskenuje ani nenapáda skutočnú sieť. Skutočný dopad simulovaných incidentov nepoznáme, preto sa pre ne nevykazuje úspešnosť predikcie.
+
+### 6.5 REST API
+
+| Metóda a cesta | Účel |
+| --- | --- |
+| `GET /api/moznosti` | povolené hodnoty polí incidentu |
+| `POST /api/hodnotenie` | vyhodnotí incident a uloží výsledok |
+| `GET /api/hodnotenia` | uložené hodnotenia firmy |
+| `GET /api/register` | register rizík firmy |
+| `GET /api/firma`, `/api/firma/aktiva`, `/api/firma/zranitelnosti`, `/api/firma/incidenty`, `/api/firma/scenare` | profil, inventár, zistenia, incidenty a scenáre |
+| `POST /api/firma/simulacia` | vytvorí incident zo scenára |
+| `PATCH /api/firma/zranitelnosti/{id}` | zapíše stav riešenia zistenia |
+
+Interaktívna dokumentácia je na adrese `/docs`.
 
 ## 7. Štruktúra projektu a spustenie
 
 ```
-├── vcdb_data.py                 stiahnutie a overenie VCDB
-├── vcdb_model.py                príprava znakov a kalibrované pravdepodobnosti
-├── priprava_dat.ipynb           1. príprava dát a analýza
-├── predikcia.ipynb              2. predikcia dopadu (3 triedy)
-├── predikcia_70_30.ipynb        2b. predikcia dopadu (2 triedy, 70:30)
-├── preskriptivna_udrzba.ipynb   3. preskripcia opatrení
-├── opatrenia.py                 hodnotenie incidentu a databáza
-├── app.py, api.py               aplikácia Streamlit a REST API
-├── figures/                     vizualizácie 1 až 9
-└── data/                        dáta a modely (mimo gitu)
+├── hrontech/                       aplikácia
+│   ├── vcdb_data.py                stiahnutie a overenie VCDB
+│   ├── vcdb_model.py               príprava znakov a kalibrované pravdepodobnosti
+│   ├── opatrenia.py                predikcia, výber opatrenia, databáza hodnotení
+│   ├── firma.py                    firma HronTech, väzby a simulácia
+│   ├── api.py                      REST API (FastAPI)
+│   ├── server.py                   API a Streamlit v jednom procese (Azure)
+│   └── ui/                         rozhranie Streamlit, štýly a písma
+├── analysis/                       notebooky a grafy 1 až 9
+│   ├── priprava_dat.ipynb          1. príprava dát a analýza
+│   ├── predikcia.ipynb             2. predikcia dopadu (3 triedy)
+│   ├── predikcia_70_30.ipynb       2b. predikcia dopadu (2 triedy, 70:30)
+│   └── preskriptivna_udrzba.ipynb  3. preskripcia opatrení
+├── scripts/simulacia.py            generátor incidentov cez API
+├── tests/                          testy firmy, rozhrania a pripojenia k databáze
+├── deploy/                         Azure a Docker
+├── docs/                           dokumentácia
+└── data/                           dáta, model a lokálna databáza (mimo Gitu)
 ```
+
+**Príprava prostredia a dát:**
 
 ```powershell
 python -m venv .venv
 .venv\Scripts\Activate.ps1
 pip install -r requirements.txt
-jupyter nbconvert --to notebook --execute --inplace priprava_dat.ipynb
-jupyter nbconvert --to notebook --execute --inplace predikcia.ipynb
-jupyter nbconvert --to notebook --execute --inplace predikcia_70_30.ipynb
-jupyter nbconvert --to notebook --execute --inplace preskriptivna_udrzba.ipynb
+pip install -r analysis/requirements.txt
+python deploy/azure/prepare_data.py
 ```
 
-Notebooky sa spúšťajú v tomto poradí, lebo každý používa výstupy predchádzajúceho. Aplikácia a API: `docker compose -f deploy/docker/compose.yaml up -d --build`, podrobnosti v [README.md](README.md).
+`prepare_data.py` spustí notebooky prípravy dát, predikcie a preskripcie, ak v `data/processed/` chýba niektorý z piatich výstupov (vyčistené dáta, predikcie, opatrenia CIS, register rizík, model). Notebooky sa dajú spúšťať aj ručne v poradí 1, 2, 3. Pracovný priečinok musí byť koreň projektu, lebo cesty `data/` a `analysis/figures/` sú relatívne k nemu (vo VS Code nastavenie *Jupyter: Notebook File Root* na `${workspaceFolder}`).
+
+**Spustenie aplikácie:**
+
+```powershell
+python -m streamlit run hrontech/ui/app.py     # web na http://localhost:8501
+uvicorn hrontech.api:app --port 8000           # API na http://localhost:8000/docs
+uvicorn hrontech.server:app --port 8000        # web aj API spolu, ako na Azure
+```
+
+**Generátor simulácie** (vyžaduje bežiace API):
+
+```powershell
+python -m scripts.simulacia --pocet 10 --interval 3 --seed 67
+python -m scripts.simulacia --api https://safetyfirst-hrontech-54c15147.azurewebsites.net --pocet 10 --interval 3
+```
+
+Bez `--pocet` generátor beží do zastavenia Ctrl+C. Druhý príkaz zapisuje do spoločnej databázy verejného webu.
+
+**Docker:** `docker compose -f deploy/docker/compose.yaml up -d --build` spustí web (port 8501) a API (port 8000). S prepínačom `--profile simulacia` sa spustí aj generátor. Databáza SQLite je vo volume Dockeru a zachová sa po reštarte.
+
+**Nasadenie na Azure:** push do vetvy `main` spustí GitHub Actions, ktoré pripravia dáta a model, spustia testy a nasadia aplikáciu. Podrobnosti v [deploy/azure/README.md](../deploy/azure/README.md).
+
+**Testy:**
+
+```powershell
+python -m unittest discover -s tests -v
+python -m hrontech.opatrenia
+```
+
+Testy overujú integritu firemných väzieb, ekonomické predpoklady, transakcie, históriu, stav zistení, simuláciu (z aplikácie aj cez API), navigáciu v rozhraní a opakované pripojenie k Azure SQL. Druhý príkaz overí, že vstup z formulára dáva rovnaké pravdepodobnosti ako riadok z notebooku.
 
 ## 8. Splnenie požiadaviek zadania
 
 | Oblasť | Požiadavka | Splnenie |
 | --- | --- | --- |
-| Príprava dát | dataset aspoň 1 000 záznamov, čistenie, analýza, 2 vizualizácie | 10 047 incidentov, 9 krokov čistenia, analýza v 5 častiach, vizualizácie 1 a 2 |
-| Prediktívna údržba | 2 ML algoritmy, porovnanie, metriky | logistická regresia a LightGBM, Macro F1, Accuracy, MAE, recall, precision, log loss, ROC AUC, bootstrap |
+| Príprava dát | dataset aspoň 1 000 záznamov, čistenie, analýza, 2 vizualizácie | 10 047 incidentov, 9 krokov čistenia, analýza v 5 častiach, vizualizácie 1 a 2 (spolu 9 grafov) |
+| Prediktívna údržba | 2 ML algoritmy, porovnanie, metriky | logistická regresia a LightGBM; Macro F1, Accuracy, MAE, recall, precision, log loss, ROC AUC, bootstrap |
 | Preskriptívna údržba | aspoň 3 typy opatrení, aspoň 2 faktory, zdôvodnenie | 4 typy opatrení, 4 faktory (riziko, náklady, čas, priorita), prahy a zdôvodnenie |
-| Integrácia do IS | API, frontend, databáza | REST API vo FastAPI, aplikácia Streamlit, databáza SQLite, všetko nad modelom VCDB a v Dockeri |
-| Dokumentácia | algoritmy, výsledky, rozhodovacia logika | tento dokument a [VYSVETLENIE.md](VYSVETLENIE.md) |
-| BPMN | diagram procesu | splnené v rámci zadania č. 1 |
+| Integrácia do IS | API, frontend, databáza | REST API vo FastAPI, frontend v Streamlite, SQLite lokálne a Azure SQL na webe, simulácia a živé sledovanie, nasadenie na Azure |
+| Dokumentácia | algoritmy, výsledky, rozhodovacia logika, funkčné riešenie | tento dokument, [VYSVETLENIE.md](VYSVETLENIE.md) a verejne nasadená aplikácia |
+| BPMN | diagram procesu | nepovinné, splnené v rámci zadania č. 1 |
 
 ## 9. Obmedzenia
 
@@ -408,3 +497,6 @@ Notebooky sa spúšťajú v tomto poradí, lebo každý používa výstupy predc
 - Precision triedy `vysoký` je približne 0,59, teda zhruba 4 z 10 poplachov sú zbytočné.
 - Opatrenia sa počítajú pre každý scenár zvlášť. Opatrenia spoločné pre viac vzorov by v skutočnosti stáli menej.
 - Od roku 2022 obsahuje VCDB málo náhodne vybraných incidentov, dáta sa preto nehodia na sledovanie vývoja v čase.
+- Firemné frekvencie, zraniteľnosti a ich ceny sú zostavené ručne, nie výsledkom skenovania. Systém neodhaduje pravdepodobnosť zneužitia zraniteľnosti, fyzické poruchy výroby ani dobu odstávky.
+- Počet kusov zariadení je evidencia a nevstupuje do modelu. Stav „Odstránená“ je zápis analytika, nie technické overenie opravy.
+- Opakované simulované incidenty sa nesmú sčítať ako nezávislé ročné riziká celej firmy.

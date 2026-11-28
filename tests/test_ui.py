@@ -49,6 +49,45 @@ class InterfaceTests(unittest.TestCase):
         self.assertEqual(len(firma.assessments()), 1)
         self.assertTrue(any("Hodnotenie uložené" in item.value for item in self.app.success))
 
+    def test_live_simulation_button_generates_and_stops(self):
+        self.app.radio(key="main_nav").set_value("Incidenty").run(timeout=60)
+        self.app.segmented_control(key="view_Incidenty").set_value("Živé sledovanie").run(timeout=60)
+        self.app.number_input(key="sim_count").set_value(2).run(timeout=60)
+        self.button("Spustiť simuláciu").click().run(timeout=60)
+        self.assert_page_ok()
+        self.assertTrue(self.app.session_state["sim_running"])
+        self.assertEqual(len(firma.assessments()), 1)
+        self.app.session_state["sim_next_at"] = 0.0
+        self.app.run(timeout=60)
+        self.assert_page_ok()
+        self.assertFalse(self.app.session_state["sim_running"])
+        saved = firma.assessments()
+        self.assertEqual(len(saved), 2)
+        self.assertTrue((saved.zdroj == "simulácia").all())
+        self.assertTrue(any("Simulácia skončila" in item.value for item in self.app.success))
+
+    def test_live_simulation_can_be_stopped(self):
+        self.app.radio(key="main_nav").set_value("Incidenty").run(timeout=60)
+        self.app.segmented_control(key="view_Incidenty").set_value("Živé sledovanie").run(timeout=60)
+        self.button("Spustiť simuláciu").click().run(timeout=60)
+        self.button("Zastaviť simuláciu").click().run(timeout=60)
+        self.assert_page_ok()
+        self.assertFalse(self.app.session_state["sim_running"])
+        self.assertEqual(len(firma.assessments()), 1)
+
+    def test_clear_simulation_requires_confirmation(self):
+        self.app.radio(key="main_nav").set_value("Incidenty").run(timeout=60)
+        self.app.segmented_control(key="view_Incidenty").set_value("Živé sledovanie").run(timeout=60)
+        self.app.number_input(key="sim_count").set_value(1).run(timeout=60)
+        self.button("Spustiť simuláciu").click().run(timeout=60)
+        self.assertEqual(len(firma.assessments()), 1)
+        self.button("Vymazať výsledky simulácie").click().run(timeout=60)
+        self.assertEqual(len(firma.assessments()), 1)
+        self.button("Áno, vymazať").click().run(timeout=60)
+        self.assert_page_ok()
+        self.assertTrue(firma.assessments().empty)
+        self.assertTrue(any("Vymazané výsledky simulácie" in item.value for item in self.app.success))
+
     def test_creation_form_opens_in_dialog(self):
         self.button("Pridať aktívum").click().run(timeout=60)
         self.assert_page_ok()

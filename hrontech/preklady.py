@@ -1,7 +1,7 @@
 """Slovenské popisy hodnôt VERIS pre aplikáciu.
 
 Model aj databáza pracujú s pôvodnými hodnotami (napríklad hacking:SQLi). Preklad sa používa
-iba na zobrazenie cez format_func, takže vstup do opatrenia.py sa nemení.
+iba na zobrazenie cez format_func, takže vstup do hrontech/opatrenia.py sa nemení.
 """
 
 AKTOR_TYPY = {

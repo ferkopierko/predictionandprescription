@@ -1,8 +1,8 @@
 """Hodnotenie jedného incidentu VCDB: predikcia dopadu, riziko a výber opatrenia.
 
-Modul používa aplikácia app.py aj REST API api.py. Predpoklady, výpočet nákladov a výber
+Modul používa aplikácia hrontech/ui/app.py aj REST API hrontech/api.py. Predpoklady, výpočet nákladov a výber
 opatrenia zodpovedajú notebooku preskriptivna_udrzba.ipynb, vzor útoku notebooku priprava_dat.ipynb.
-Spustenie `python opatrenia.py` overí, že vstup z formulára dáva rovnaké pravdepodobnosti
+Spustenie `python -m hrontech.opatrenia` overí, že vstup z formulára dáva rovnaké pravdepodobnosti
 ako riadok z vcdb_clean.csv.
 """
 

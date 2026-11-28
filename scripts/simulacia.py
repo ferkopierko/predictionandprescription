@@ -1,6 +1,7 @@
 """Generate fictional HronTech incidents through the company REST API.
 
-python simulacia.py --pocet 10 --interval 3 --seed 67
+python -m scripts.simulacia --pocet 10 --interval 3 --seed 67
+V rozhraní sa to isté dá spustiť tlačidlom na stránke Incidenty → Živé sledovanie.
 No network traffic is scanned or attacked. No ground-truth impact is invented.
 """
 
@@ -46,7 +47,8 @@ def wait_for_api(api, attempts=30):
             if attempt == 0:
                 print(f"Čakám na firemné API {api}: {error}", flush=True)
             time.sleep(2)
-    raise RuntimeError("Firemné API neodpovedá. Spustite uvicorn api:app --port 8000.")
+    raise RuntimeError(f"Firemné API {api} neodpovedá. Spustite uvicorn hrontech.api:app --port 8000 "
+                       "alebo zadajte adresu webu cez --api.")
 
 
 def incident_body(case):

@@ -29,7 +29,7 @@ python deploy/azure/prepare_data.py
 | `analysis/` | Notebooky a grafy |
 | `docs/` | Dokumentácia a metodika |
 | `deploy/` | Azure, Docker a kontroly nasadenia |
-| `scripts/` | Generátor incidentov |
+| `scripts/` | Generátor incidentov cez API |
 | `tests/` | Testy firmy a rozhrania |
 | `data/` | Lokálne dáta a databáza; mimo Gitu |
 
@@ -41,7 +41,7 @@ Podrobnosti: [nasadenie](deploy/azure/README.md), [dokumentácia](docs/DOKUMENTA
 
 Docker: `docker compose -f deploy/docker/compose.yaml up -d --build`.
 
-Generátor: `python -m scripts.simulacia --pocet 10 --interval 3 --seed 67`.
+Simulácia: v aplikácii na stránke Incidenty → Živé sledovanie tlačidlá **Spustiť simuláciu** a **Vymazať výsledky simulácie**. Cez API: `python -m scripts.simulacia --pocet 10 --interval 3 --seed 67`.
 
 ## Dáta
 

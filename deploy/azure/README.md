@@ -49,7 +49,7 @@ Balík obsahuje iba potrebný Python kód, produkčné závislosti, vzhľad, obr
 
 ## Overenie
 
-- `python -m unittest discover -s tests -v`: 13 pôvodných testov firmy.
+- `python -m unittest discover -s tests -v`: testy firmy, simulácie, rozhrania a pripojenia k Azure SQL.
 - `python deploy/azure/verify_local.py`: SQLite, spoločný ASGI server, všetky firemné API a hodnotenie. Testovací klient vyžaduje `pip install httpx2`.
 - `verify_company_sql.py`: skutočný SQL zápis aktíva a zistenia, zmena stavu, simulácia, vyhodnotenie, úprava nastavení, kaskádové vymazanie; testovacie zmeny sa upracú. Vyžaduje administračný prístup a je určený na kontrolu pred sprístupnením dema.
 - Streamlit AppTest: všetkých šesť sekcií bez výnimiek.
@@ -61,4 +61,4 @@ Generátor možno spustiť aj lokálne proti novému webu:
 python -m scripts.simulacia --api https://safetyfirst-hrontech-54c15147.azurewebsites.net --pocet 10 --interval 3 --seed 67
 ```
 
-Trvalý generátor nie je automaticky spustený; jednotlivé situácie sa dajú vytvárať priamo na stránke Simulácia.
+Trvalý generátor nie je automaticky spustený. Simuláciu možno spustiť priamo na webe tlačidlom *Spustiť simuláciu* na stránke Incidenty → Živé sledovanie; beží, kým je stránka otvorená, a zapisuje do spoločnej databázy.

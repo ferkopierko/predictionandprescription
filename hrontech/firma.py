@@ -5,6 +5,7 @@ The trained VCDB classifier still predicts disclosure impact, not exploit probab
 """
 
 import json
+import random
 import sqlite3
 from contextlib import contextmanager
 from datetime import datetime
@@ -300,6 +301,46 @@ def assess_and_save(incident, asset_id, frequency=None, name="", finding_id=None
         event(connection, "Hodnotenie", f"Hodnotenie č. {record_id}: {a['name']}, {result['predikovany_dopad']}, {result['opatrenie']}.")
     result.update(asset_id=asset_id, asset_name=a["name"], finding_id=finding_id, case_id=case_id)
     return record_id, result
+
+
+def simulate_incident(rng=None):
+    """Vytvorí incident z náhodného otvoreného zistenia, vyhodnotí ho a uloží so zdrojom „simulácia“.
+
+    Rovnaký postup ako generátor scripts/simulacia.py, len bez HTTP. Vráti None, ak nie je otvorené žiadne zistenie.
+    """
+    rng = rng or random.Random()
+    active = findings()
+    active = active[active.status != "Odstránená"]
+    if active.empty:
+        return None
+    chosen = active.iloc[rng.randrange(len(active))]
+    case = start_simulation(chosen.scenario, chosen.id)
+    record_id, result = assess_and_save(case["input"], case["asset_id"], case["frequency"], case["title"],
+                                        case["finding_id"], case["id"], source="simulácia")
+    return {"id": record_id, **result}
+
+
+def clear_simulation():
+    """Vymaže hodnotenia so zdrojom „simulácia“ a ich incidenty. Ručné hodnotenia a denník zmien zostanú."""
+    with db() as connection:
+        rows = connection.execute(
+            "SELECT h.id, c.case_id FROM hodnotenia h JOIN company_assessments c ON c.assessment_id=h.id "
+            "WHERE c.company_id=? AND h.zdroj=?", (COMPANY_ID, "simulácia")).fetchall()
+        if not rows:
+            return 0
+        ids = [int(row[0]) for row in rows]
+        case_ids = sorted({int(row[1]) for row in rows if row[1] is not None})
+        for start in range(0, len(ids), 500):
+            chunk = ids[start:start + 500]
+            # company_assessments sa zmaže kaskádou.
+            connection.execute(f"DELETE FROM hodnotenia WHERE id IN ({','.join('?' * len(chunk))})", chunk)
+        for start in range(0, len(case_ids), 500):
+            chunk = case_ids[start:start + 500]
+            connection.execute(
+                f"DELETE FROM company_cases WHERE id IN ({','.join('?' * len(chunk))}) "
+                "AND id NOT IN (SELECT case_id FROM company_assessments WHERE case_id IS NOT NULL)", chunk)
+        event(connection, "Simulácia", f"Vymazané výsledky simulácie: {len(ids)} hodnotení.")
+        return len(ids)
 
 
 def assessments():
