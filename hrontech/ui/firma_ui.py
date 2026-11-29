@@ -12,6 +12,7 @@ import streamlit as st
 from hrontech import firma as co
 from hrontech import opatrenia as op
 from hrontech import preklady as pr
+from hrontech.ui import frontend as ui
 
 
 def esc(value):
@@ -27,11 +28,12 @@ def company_page(start_scenario, start_manual):
     inventory, findings = co.assets(), co.findings()
     active = findings[findings.status != "Odstránená"]
     st.caption(f"{profile['location']} · {profile['employees']} zamestnancov")
-    columns = st.columns(4)
-    columns[0].metric("Skupiny aktív", len(inventory))
-    columns[1].metric("Otvorené zraniteľnosti", len(active))
-    columns[2].metric("Kritické zistenia", int((active.severity == "Kritická").sum()))
-    columns[3].metric("Ročný rozpočet ochrany", euro(profile["budget"]))
+    with st.container(key="company_metrics"):
+        columns = st.columns(4)
+        columns[0].metric("Skupiny aktív", len(inventory))
+        columns[1].metric("Otvorené zraniteľnosti", len(active))
+        columns[2].metric("Kritické zistenia", int((active.severity == "Kritická").sum()))
+        columns[3].metric("Ročný rozpočet ochrany", euro(profile["budget"]))
     view = st.segmented_control("Zobrazenie firmy", ["Aktíva a weby", "Zraniteľnosti"],
                                 key="company_view", default="Aktíva a weby" if "company_view" not in st.session_state else None,
                                 width="stretch", label_visibility="collapsed")
@@ -295,9 +297,13 @@ def planning_page():
     if register.empty:
         st.success("V evidencii nie sú otvorené zistenia pre pripravené scenáre. To neznamená nulové riziko firmy.")
         return
+    steps = ui.cis_steps_html(register["CIS"])
+    if steps:
+        with st.expander("Čo spraviť podľa CIS", expanded=True):
+            st.html(steps)
     st.dataframe(register, hide_index=True, width="stretch", column_order=["scenár", "otvorené zistenia", "frekvencia", "dopad", "riziko (€)", "opatrenie", "cena (€)", "prínos (€)", "CIS"],
                  column_config={c: st.column_config.NumberColumn(c, format="%.0f") for c in ["riziko (€)", "cena (€)", "prínos (€)"]})
-    chart = alt.Chart(register).mark_bar(color="#087f8c", cornerRadiusEnd=4).encode(
+    chart = alt.Chart(register).mark_bar(color="#246b50", cornerRadiusEnd=4).encode(
         y=alt.Y("scenár:N", sort="-x", title=None, axis=alt.Axis(labelLimit=310)),
         x=alt.X("riziko (€):Q", title="Očakávaná ročná strata (€)"),
         tooltip=["scenár", "opatrenie", "riziko (€)", "cena (€)"]

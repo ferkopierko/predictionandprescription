@@ -1,6 +1,10 @@
 """Navigácia a spoločný vzhľad pracovného priestoru HronTech."""
+from html import escape
 from pathlib import Path
+
 import streamlit as st
+
+from hrontech.preklady import CIS_STEPS
 
 PAGES = {
     'Firma': ('HronTech Strojárne', '', ''),
@@ -18,6 +22,10 @@ SECTIONS = {
 }
 PAGE_SECTION = {page: section for section, page in SECTIONS.items()}
 PAGE_SECTION.update({'Živé sledovanie': 'Incidenty', 'Nové hodnotenie': 'Hodnotenia'})
+SECTION_STYLE = {
+    'Firma': 'company', 'Incidenty': 'incidents', 'Hodnotenia': 'assessments',
+    'Prehľad': 'overview', 'Ochrana': 'protection', 'Nastavenia': 'settings',
+}
 VIEWS = {
     'Incidenty': {'Scenáre': 'Simulácia', 'Živé sledovanie': 'Živé sledovanie'},
     'Hodnotenia': {'História': 'Uložené hodnotenia', 'Nové hodnotenie': 'Nové hodnotenie'},
@@ -25,6 +33,24 @@ VIEWS = {
 
 def apply_style():
     st.html('<style>' + (Path(__file__).parent/'static/interface.css').read_text(encoding='utf-8') + '</style>')
+
+
+def cis_steps_html(control_groups):
+    codes = dict.fromkeys(item.strip() for group in control_groups for item in str(group).split(','))
+    items = []
+    for code in codes:
+        if not code.startswith('CIS '):
+            continue
+        title, step = CIS_STEPS.get(code, ('', ''))
+        description = f'<p>{escape(step)}</p>' if step else ''
+        items.append(
+            f'<li><strong><span class="rk-cis-code">{escape(code)}</span> {escape(title)}</strong>'
+            f'{description}</li>'
+        )
+    if not items:
+        return ''
+    return '<ul class="rk-cis" role="list">' + ''.join(items) + '</ul>'
+
 
 def shell():
     for key in list(st.session_state):
@@ -37,7 +63,7 @@ def shell():
     if external:
         st.session_state['main_nav'] = PAGE_SECTION[page]
     with st.sidebar:
-        st.html('<div class="atlas-brand">HronTech<span>Strojárne</span></div>')
+        st.html('<div class="atlas-brand"><strong>safety<span>first</span></strong><small>HronTech</small></div>')
         section = st.radio('Pracovný priestor', list(SECTIONS), key='main_nav', label_visibility='collapsed')
     if section != PAGE_SECTION[page]:
         page = SECTIONS[section]
@@ -53,7 +79,7 @@ def shell():
     st.session_state['workspace_page'] = page
     st.session_state['_previous_page'] = page
     title = 'Výsledok hodnotenia' if page == 'Nové hodnotenie' and 'vysledok' in st.session_state else PAGES[page][0]
-    heading.html(f'<header class="atlas-page-header"><h1>{title}</h1></header>')
+    heading.html(f'<header class="atlas-page-header" data-section="{SECTION_STYLE[section]}"><h1>{title}</h1></header>')
     return page
 
 def footer():

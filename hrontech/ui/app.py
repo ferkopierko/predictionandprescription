@@ -542,10 +542,8 @@ def patterns_chart(records, top=8):
 def result_html(record_id, result, demo, name):
     option = result["opatrenie"]
     predicted = result["predikovany_dopad"]
-    controls = [item.strip() for item in str(result["opatrenia_cis"]).split(",") if item.strip()]
-    cis = ""
-    if option != op.OPTION_NAMES[0] and controls:
-        cis = '<div class="rk-cis">' + "".join(f"<span>{esc(item)}</span>" for item in controls) + "</div>"
+    steps = ui.cis_steps_html([result["opatrenia_cis"]])
+    cis = f'<div class="rk-cis-title">Čo spraviť</div>{steps}' if steps else ""
     title = f"Hodnotenie č. {record_id}" + (f" · {esc(name)}" if name else "")
 
     if option == op.OPTION_NAMES[0]:

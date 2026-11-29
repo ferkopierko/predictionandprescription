@@ -1,8 +1,71 @@
-"""Slovenské popisy hodnôt VERIS pre aplikáciu.
+"""Slovenské popisy hodnôt VERIS a odporúčaní CIS pre aplikáciu.
 
-Model aj databáza pracujú s pôvodnými hodnotami (napríklad hacking:SQLi). Preklad sa používa
-iba na zobrazenie cez format_func, takže vstup do hrontech/opatrenia.py sa nemení.
+Model aj databáza pracujú s pôvodnými hodnotami (napríklad hacking:SQLi).
+Slovenské popisy sa používajú pri zobrazení formulárov a odporúčaní.
 """
+
+CIS_STEPS = {
+    "CIS 1": (
+        "Evidencia zariadení",
+        "Spíšte firemné zariadenia, priraďte im zodpovedné osoby a preverujte neznáme zariadenia v sieti.",
+    ),
+    "CIS 3": (
+        "Ochrana údajov",
+        "Označte citlivé údaje, obmedzte prístup k nim a šifrujte ich pri ukladaní aj prenose.",
+    ),
+    "CIS 4": (
+        "Bezpečná konfigurácia",
+        "Nastavte bezpečné predvolené hodnoty a vypnite nepoužívané služby na zariadeniach aj v softvéri.",
+    ),
+    "CIS 5": (
+        "Správa účtov",
+        "Udržiavajte zoznam účtov a vypínajte účty bývalých zamestnancov aj nepoužívané účty.",
+    ),
+    "CIS 6": (
+        "Riadenie prístupov",
+        "Zapnite viacfaktorové overenie pre správcov a vzdialený prístup. Prideľujte iba potrebné oprávnenia.",
+    ),
+    "CIS 7": (
+        "Správa zraniteľností",
+        "Pravidelne kontrolujte vlastné systémy na zraniteľnosti a prednostne opravujte tie najzávažnejšie.",
+    ),
+    "CIS 8": (
+        "Správa auditných záznamov",
+        "Zbierajte záznamy o prihláseniach a dôležitých zmenách na jednom mieste a pravidelne ich kontrolujte.",
+    ),
+    "CIS 9": (
+        "Ochrana e-mailu a prehliadača",
+        "Filtrujte rizikové prílohy a odkazy. Používajte podporované a aktualizované prehliadače.",
+    ),
+    "CIS 10": (
+        "Ochrana pred malvérom",
+        "Nasaďte centrálne spravovanú ochranu na firemné zariadenia a zapnite automatické aktualizácie.",
+    ),
+    "CIS 11": (
+        "Obnova údajov",
+        "Pravidelne zálohujte dôležité údaje, uchovávajte kópiu oddelene a skúšajte obnovu zo záloh.",
+    ),
+    "CIS 12": (
+        "Správa sieťovej infraštruktúry",
+        "Aktualizujte sieťové zariadenia a oddeľte výrobnú sieť od kancelárskej.",
+    ),
+    "CIS 13": (
+        "Monitorovanie a obrana siete",
+        "Sledujte sieťovú prevádzku a nastavte upozornenia na podozrivé spojenia.",
+    ),
+    "CIS 14": (
+        "Školenie zamestnancov",
+        "Pravidelne školte zamestnancov, ako rozpoznať podvodné správy a kam ich nahlásiť.",
+    ),
+    "CIS 16": (
+        "Bezpečnosť aplikácií",
+        "Pred nasadením kontrolujte kód a použité knižnice a opravujte nájdené bezpečnostné chyby.",
+    ),
+    "CIS 17": (
+        "Reakcia na incidenty",
+        "Určte, kto preberá hlásenia. Spíšte postup pri incidente a precvičte ho s tímom.",
+    ),
+}
 
 AKTOR_TYPY = {
     "external": "Vonkajší útočník",
