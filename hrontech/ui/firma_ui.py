@@ -36,15 +36,16 @@ def company_page(start_scenario, start_manual):
                                 key="company_view", default="Aktíva a weby" if "company_view" not in st.session_state else None,
                                 width="stretch", label_visibility="collapsed")
     if view == "Zraniteľnosti":
-        findings_page(start_scenario)
+        findings_page(start_scenario, findings)
     elif view == "Nastavenie firmy":
         settings_page()
     else:
-        assets_page(start_scenario, start_manual)
+        assets_page(start_scenario, start_manual, inventory, findings)
 
 
-def assets_page(start_scenario, start_manual):
-    inventory, findings = co.assets(), co.findings()
+def assets_page(start_scenario, start_manual, inventory=None, findings=None):
+    inventory = co.assets() if inventory is None else inventory
+    findings = co.findings() if findings is None else findings
     heading, action = st.columns([4, 1])
     heading.subheader("Inventár")
     if action.button("Pridať aktívum", width="stretch"):
@@ -59,8 +60,9 @@ def assets_page(start_scenario, start_manual):
                                 "address": "Adresa / označenie", "criticality": "Kritickosť", "open_findings": "Otvorené zistenia"})
     if shown.empty:
         return
-    chosen = st.selectbox("Detail aktíva", shown.id.tolist(), format_func=lambda value: f"{value} · {co.asset(value)['name']}", key="company_asset_detail")
-    a = co.asset(chosen)
+    assets_by_id = shown.set_index("id").to_dict(orient="index")
+    chosen = st.selectbox("Detail aktíva", shown.id.tolist(), format_func=lambda value: f"{value} · {assets_by_id[value]['name']}", key="company_asset_detail")
+    a = assets_by_id[chosen]
     related = findings[findings.asset_id == chosen]
     st.html(f'<div class="company-asset-detail"><div><span>Technológia</span><strong>{esc(a["technology"])}</strong></div>'
             f'<div><span>Zodpovednosť</span><strong>{esc(a["owner"])}</strong></div>'
@@ -73,8 +75,8 @@ def assets_page(start_scenario, start_manual):
     st.button("Vyhodnotiť incident na tomto aktíve", on_click=start_manual, args=(chosen,), key="action_company_manual_asset")
 
 
-def findings_page(start_scenario):
-    findings = co.findings()
+def findings_page(start_scenario, findings=None):
+    findings = co.findings() if findings is None else findings
     heading, action = st.columns([4, 1])
     heading.subheader("Zraniteľnosti")
     if action.button("Pridať zraniteľnosť", width="stretch"):
@@ -92,9 +94,10 @@ def findings_page(start_scenario):
                  column_config={"id": "ID", "asset_name": "Aktívum", "title": "Zraniteľnosť", "severity": "Závažnosť",
                                 "status": "Stav", "cost": st.column_config.NumberColumn("Odhad opravy (€)", format="%.0f")})
     if not shown.empty:
+        findings_by_id = shown.set_index("id").to_dict(orient="index")
         selected = st.selectbox("Detail zraniteľnosti", shown.id.tolist(), key="company_finding_detail",
-                                format_func=lambda value: f"{value} · {co.finding(value)['title']}")
-        f = co.finding(selected)
+                                format_func=lambda value: f"{value} · {findings_by_id[value]['title']}")
+        f = {"id": selected, **findings_by_id[selected]}
         st.html(f'<div class="company-finding"><span class="company-severity">{esc(f["severity"])}</span>'
                 f'<h3>{esc(f["title"])}</h3><p><b>Návrh opravy:</b> {esc(f["remediation"])}</p>'
                 f'<p>Odhad jednorazovej opravy: <b>{euro(f["cost"])}</b>. Ide o evidenčný odhad, nie o ročnú cenu balíka ochrany.</p></div>')
@@ -357,8 +360,9 @@ def add_asset_dialog():
 @st.dialog("Nová zraniteľnosť", width="large")
 def add_finding_dialog():
     inventory = co.assets()
+    asset_names = inventory.set_index("id")["name"].to_dict()
     with st.form("company_add_finding"):
-        asset_id = st.selectbox("Dotknuté aktívum", inventory.id.tolist(), format_func=lambda value: f"{value} · {co.asset(value)['name']}")
+        asset_id = st.selectbox("Dotknuté aktívum", inventory.id.tolist(), format_func=lambda value: f"{value} · {asset_names[value]}")
         title = st.text_input("Popis zraniteľnosti", max_chars=200)
         severity = st.selectbox("Závažnosť zistenia", co.SEVERITIES)
         remediation = st.text_area("Navrhnutá oprava", max_chars=2000)

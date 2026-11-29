@@ -236,7 +236,10 @@ def add_finding(asset_id, title, severity, remediation, cost, scenario):
 
 
 def incident_input(asset_id, scenario=None):
-    a = asset(asset_id)
+    return _incident_input(asset(asset_id), scenario)
+
+
+def _incident_input(a, scenario=None):
     incident = op.default_input()
     incident.update(odvetvie="Výroba", velkost_organizacie="malá", krajina="iná",
                     aktivum_variety=[a["model_asset"]], typy_dat=json.loads(a["data_types"]))
@@ -265,7 +268,10 @@ def start_simulation(scenario_id, finding_id=None):
 
 
 def assess(incident, frequency=None):
-    company = profile()
+    return _assess(incident, frequency, profile())
+
+
+def _assess(incident, frequency, company):
     if (incident.get("odvetvie"), incident.get("velkost_organizacie"), incident.get("krajina")) != ("Výroba", "malá", "iná"):
         raise ValueError("Hodnotenie musí používať profil firmy HronTech.")
     errors = op.validate(incident)
@@ -363,11 +369,13 @@ def risk_register():
     """One non-overlapping planning scenario per authored incident family, not per finding."""
     rows = []
     all_findings = findings()
+    company = profile()
+    inventory = assets().set_index("id").to_dict(orient="index")
     for scenario_id, scenario in SCENARIOS.items():
         open_findings = all_findings[(all_findings.scenario == scenario_id) & (all_findings.status != "Odstránená")]
         if open_findings.empty:
             continue
-        result = assess(incident_input(scenario["asset"], scenario_id), scenario["frequency"])
+        result = _assess(_incident_input(inventory[scenario["asset"]], scenario_id), scenario["frequency"], company)
         rows.append({"scenár": scenario["title"], "typ": scenario_id, "otvorené zistenia": len(open_findings),
                      "frekvencia": scenario["frequency"], "dopad": result["predikovany_dopad"],
                      "P(vysoký)": result["pravdepodobnosti"]["vysoký"], "riziko (€)": result["ocakavana_strata"],

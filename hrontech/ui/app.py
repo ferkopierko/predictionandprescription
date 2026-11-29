@@ -124,11 +124,6 @@ def step(number, title, note=""):
     st.html(f'<div class="rk-step"><span>{number}</span>{esc(title)}{f" <small>{esc(note)}</small>" if note else ""}</div>')
 
 
-@st.cache_resource(show_spinner="Načítavam model a dáta…")
-def load_context():
-    return op.context()
-
-
 # ---------------------------------------------------------------- stav formulára
 
 def form_values():
@@ -714,11 +709,12 @@ def incident_form(options):
                     '</div>')
             st.caption(f"{profile['name']} · {profile['employees']} zamestnancov · Slovensko")
             inventory = co.assets()
+            assets_by_id = inventory.set_index("id").to_dict(orient="index")
             st.selectbox("Firemné aktívum", inventory.id.tolist(), index=None, key="company_asset",
-                         placeholder="Vyberte počítač, server alebo web", format_func=lambda value: f"{value} · {co.asset(value)['name']}", on_change=select_company_asset)
+                         placeholder="Vyberte počítač, server alebo web", format_func=lambda value: f"{value} · {assets_by_id[value]['name']}", on_change=select_company_asset)
             selected = st.session_state.get("company_asset")
             if selected:
-                asset = co.asset(selected)
+                asset = assets_by_id[selected]
                 st.html(f'<div class="atlas-pattern"><span>{esc(asset["category"])} · {esc(asset["address"])}</span><strong>{esc(asset["technology"])}</strong></div>')
                 findings = co.findings()
                 candidates = findings[(findings.asset_id == selected) & (findings.status != "Odstránená")]
@@ -1137,7 +1133,6 @@ if missing:
     st.error(f"Chýbajú súbory {', '.join(path.name for path in missing)}. Najprv spustite notebooky podľa README.md.")
     st.stop()
 
-load_context()
 {
     "Firma": lambda: company_ui.company_page(start_company_scenario, start_manual_asset),
     "Simulácia": lambda: company_ui.simulation_page(start_company_scenario),

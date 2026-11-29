@@ -36,6 +36,19 @@ class InterfaceTests(unittest.TestCase):
         self.app.segmented_control(key="view_Hodnotenia").set_value("Nové hodnotenie").run(timeout=60)
         self.assert_page_ok()
 
+    def test_company_views_use_three_queries_and_do_not_load_prediction_model(self):
+        with patch.object(opatrenia, "context", side_effect=AssertionError("Model is unnecessary here")), \
+             patch.object(firma, "asset", side_effect=AssertionError("Use loaded inventory")), \
+             patch.object(firma, "finding", side_effect=AssertionError("Use loaded findings")), \
+             patch.object(opatrenia, "connect", wraps=opatrenia.connect) as connection:
+            self.app.run(timeout=60)
+            self.assert_page_ok()
+            self.assertEqual(connection.call_count, 3)
+            connection.reset_mock()
+            self.app.segmented_control(key="company_view").set_value("Zraniteľnosti").run(timeout=60)
+            self.assert_page_ok()
+            self.assertEqual(connection.call_count, 3)
+
     def test_scenario_opens_assessment_and_saves_result(self):
         self.app.radio(key="main_nav").set_value("Incidenty").run(timeout=60)
         self.assertFalse(self.app.info)

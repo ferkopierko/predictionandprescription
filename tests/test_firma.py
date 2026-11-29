@@ -10,6 +10,17 @@ import pandas as pd
 
 
 class CompanyTests(unittest.TestCase):
+    def test_risk_register_reads_company_data_once(self):
+        with patch.object(op, "connect", wraps=op.connect) as connection:
+            register = co.risk_register()
+        self.assertEqual(connection.call_count, 3)
+        self.assertEqual(len(register), len(co.SCENARIOS))
+        scenario = co.SCENARIOS["portal"]
+        expected = co.assess(co.incident_input(scenario["asset"], "portal"), scenario["frequency"])
+        actual = register[register["typ"] == "portal"].iloc[0]
+        self.assertAlmostEqual(actual["riziko (€)"], expected["ocakavana_strata"])
+        self.assertEqual(actual["opatrenie"], expected["opatrenie"])
+
     def setUp(self):
         self.directory = tempfile.TemporaryDirectory()
         self.database = Path(self.directory.name) / "company.db"
