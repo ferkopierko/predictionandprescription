@@ -13,13 +13,13 @@ enableStaticServing = true
 
 [theme]
 base = "light"
-primaryColor = "#35586F"
-backgroundColor = "#F6F7F8"
-secondaryBackgroundColor = "#F3F5F6"
-textColor = "#252C32"
+primaryColor = "#087F8C"
+backgroundColor = "#F5F8FA"
+secondaryBackgroundColor = "#EDF3F6"
+textColor = "#193344"
 borderColor = "#D9E4E9"
-dataframeHeaderBackgroundColor = "#F3F5F6"
-linkColor = "#35586F"
+dataframeHeaderBackgroundColor = "#EDF3F6"
+linkColor = "#087F8C"
 font = "IBM Plex Sans, Segoe UI, Helvetica, Arial, sans-serif"
 codeFont = "IBM Plex Mono, Menlo, Consolas, monospace"
 baseFontSize = 15
@@ -27,7 +27,7 @@ baseRadius = "5px"
 buttonRadius = "8px"
 headingFontWeights = [700, 650, 600, 600, 600, 600]
 showWidgetBorder = true
-chartCategoricalColors = ["#35586F", "#6A6C98", "#29546D", "#8A9EAA", "#287A62", "#B87926", "#BE514A"]
+chartCategoricalColors = ["#087F8C", "#6A6C98", "#29546D", "#8A9EAA", "#287A62", "#B87926", "#BE514A"]
 
 # Lokálne písma IBM Plex (licencia SIL OFL, hrontech/ui/static/fonts/OFL.txt)
 
